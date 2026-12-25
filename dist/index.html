@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DUO METROPOLIS: 2000x2000 Modern Minecraft City</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap"
+      />
+    </noscript>
+    <script type="module" crossorigin src="./assets/index-e2E1D1np.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BZfYc_j5.css">
+  </head>
+  <body>
+    <div id="app" class="studio-shell" data-mood="dusk" data-mode="showcase">
+      <header class="top-bar">
+        <div class="brand-block">
+          <span class="brand-mark">DUO</span>
+          <p class="brand-note" id="brand-zone">
+            Midtown Metropolis 2000x2000<br />
+            Select Cobalt or Violet to explore
+          </p>
+        </div>
+
+        <nav class="studio-nav" aria-label="City and character controls">
+          <div class="control-group" role="group" aria-label="Character control mode">
+            <button type="button" class="hud-btn is-active" data-select="duo" aria-pressed="true">
+              Duo Pose
+            </button>
+            <button type="button" class="hud-btn" data-select="cobalt" aria-pressed="false">
+              Play Cobalt
+            </button>
+            <button type="button" class="hud-btn" data-select="violet" aria-pressed="false">
+              Play Violet
+            </button>
+          </div>
+
+          <div class="control-group" id="pose-group" role="group" aria-label="Character poses">
+            <button type="button" class="hud-btn is-active" data-pose="standoff" aria-pressed="true">
+              Stand-Off
+            </button>
+            <button type="button" class="hud-btn" data-pose="guard" aria-pressed="false">
+              Guard
+            </button>
+            <button type="button" class="hud-btn" data-pose="chill" aria-pressed="false">
+              Chill
+            </button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Time of day lighting">
+            <button type="button" class="hud-btn is-active" data-mood="dusk" aria-pressed="true">
+              Dusk
+            </button>
+            <button type="button" class="hud-btn" data-mood="night" aria-pressed="false">
+              Night
+            </button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Motion and audio">
+            <button type="button" class="hud-btn" id="motion-btn" aria-pressed="false">
+              Pause motion
+            </button>
+            <button type="button" class="hud-btn" id="sound-btn" aria-pressed="false">
+              Sound off
+            </button>
+          </div>
+        </nav>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Toggle city controls menu"
+        >
+          <span class="menu-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </header>
+
+      <aside id="mobile-drawer" class="mobile-drawer" hidden aria-label="Mobile city controls">
+        <div class="drawer-section">
+          <span class="drawer-label">Character</span>
+          <div class="drawer-row">
+            <button type="button" class="hud-btn is-active" data-select="duo" aria-pressed="true">Duo Pose</button>
+            <button type="button" class="hud-btn" data-select="cobalt" aria-pressed="false">Play Cobalt</button>
+            <button type="button" class="hud-btn" data-select="violet" aria-pressed="false">Play Violet</button>
+          </div>
+        </div>
+        <div class="drawer-section">
+          <span class="drawer-label">Duo Pose</span>
+          <div class="drawer-row">
+            <button type="button" class="hud-btn is-active" data-pose="standoff" aria-pressed="true">Stand-Off</button>
+            <button type="button" class="hud-btn" data-pose="guard" aria-pressed="false">Guard</button>
+            <button type="button" class="hud-btn" data-pose="chill" aria-pressed="false">Chill</button>
+          </div>
+        </div>
+        <div class="drawer-section">
+          <span class="drawer-label">Lighting</span>
+          <div class="drawer-row">
+            <button type="button" class="hud-btn is-active" data-mood="dusk" aria-pressed="true">Dusk</button>
+            <button type="button" class="hud-btn" data-mood="night" aria-pressed="false">Night</button>
+          </div>
+        </div>
+        <div class="drawer-section">
+          <span class="drawer-label">World</span>
+          <div class="drawer-row">
+            <button type="button" class="hud-btn" id="mobile-motion-btn" aria-pressed="false">Pause motion</button>
+            <button type="button" class="hud-btn" id="mobile-sound-btn" aria-pressed="false">Sound off</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="stage-main">
+        <canvas
+          id="stage-canvas"
+          aria-label="Playable 3D modern Minecraft city district with Cobalt, Violet, interactive props, and 12 citizens"
+        ></canvas>
+
+        <div class="scrim-vignette" aria-hidden="true"></div>
+        <div id="speed-lines" class="speed-lines" aria-hidden="true"></div>
+
+        <!-- Showcase Title -->
+        <section class="hero-copy">
+          <h1 id="stage-heading" class="stage-heading">
+            <span class="line-sub">MIDTOWN METROPOLIS</span>
+            <span class="line-display">DUAL STANCE</span>
+          </h1>
+          <p class="select-tip" id="select-tip">
+            Click Cobalt or Violet directly, or choose Play above to explore 2000x2000 blocks of Manhattan-inspired districts, parks, and voiced citizens.
+          </p>
+        </section>
+
+        <div class="hero-tagline" id="hero-tagline">
+          <p class="tagline-top">CITY IN MOTION</p>
+          <p class="tagline-bottom"><em>STANDING</em> STILL</p>
+        </div>
+
+        <!-- World Status / Prop Feedback / Invisible Barrier Notice -->
+        <div id="status-notice" class="barrier-notice" role="status" aria-live="polite" hidden>
+          District perimeter reached. The outer skyline continues beyond this block.
+        </div>
+
+        <!-- Unified Nearby NPC or Prop Interaction Prompt -->
+        <button type="button" id="interact-prompt" class="interact-prompt" hidden>
+          <span class="key-cap" aria-hidden="true">E</span>
+          <span id="interact-prompt-text">Talk to Mina</span>
+        </button>
+
+        <!-- Short RPG Citizen Dialogue Box -->
+        <section
+          id="dialogue-panel"
+          class="dialogue-panel"
+          role="dialog"
+          aria-labelledby="dialogue-speaker"
+          aria-live="polite"
+          hidden
+        >
+          <div class="dialogue-head">
+            <div class="dialogue-identity">
+              <h2 id="dialogue-speaker" class="dialogue-speaker">Mina</h2>
+              <span id="dialogue-role" class="dialogue-role">Block Cafe Barista</span>
+              <span id="dialogue-speaking" class="dialogue-speaking" hidden>Speaking</span>
+            </div>
+            <span id="dialogue-counter" class="dialogue-counter">1 / 3</span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div class="dialogue-actions">
+            <button type="button" id="dialogue-next" class="hud-btn dialogue-btn">Next [E]</button>
+            <button type="button" id="dialogue-close" class="hud-btn dialogue-btn">Close [Esc]</button>
+          </div>
+        </section>
+
+        <!-- Always-Visible Slim Top Speedometer Pill + UI Hide/Show Toggle -->
+        <div id="drive-top-pill" class="drive-top-pill" aria-label="Compact speedometer and HUD toggle" hidden>
+          <div class="drive-pill-speed">
+            <span id="drive-pill-kmh" class="drive-pill-kmh">0</span>
+            <span class="drive-pill-unit">KM/H</span>
+          </div>
+          <span id="drive-pill-gear" class="drive-pill-gear">N</span>
+          <div class="drive-pill-rpm" aria-hidden="true">
+            <div id="drive-pill-rpm-fill" class="drive-rpm-fill"></div>
+          </div>
+          <span id="drive-pill-sport" class="drive-sport-badge" hidden>SPORT+</span>
+          <button
+            type="button"
+            id="drive-hud-toggle"
+            class="hud-btn drive-pill-toggle"
+            aria-expanded="true"
+            aria-controls="drive-hud"
+          >
+            Hide UI [U]
+          </button>
+        </div>
+
+        <!-- Collapsible Supercar Driving Controls & Telemetry HUD -->
+        <section id="drive-hud" class="drive-hud" aria-label="Vehicle driving controls" hidden>
+          <div class="drive-meta">
+            <span id="drive-car-name" class="drive-car-name">Lamborghini Aventador Roadster</span>
+            <span id="drive-sport-badge" class="drive-sport-badge" hidden>SPORT+</span>
+          </div>
+          <div class="drive-gauges">
+            <div class="drive-speed-block">
+              <span id="drive-speed" class="drive-speed">0</span>
+              <span class="drive-unit">KM/H</span>
+            </div>
+            <div class="drive-gear-box" aria-label="Current gear">
+              <span class="drive-gear-label">GEAR</span>
+              <span id="drive-gear" class="drive-gear">1</span>
+            </div>
+            <div class="drive-rpm-wrap" aria-label="Engine RPM">
+              <div class="drive-rpm-track">
+                <div id="drive-rpm-fill" class="drive-rpm-fill"></div>
+              </div>
+              <span id="drive-rpm-text" class="drive-rpm-text">900 RPM</span>
+            </div>
+            <div class="drive-actions">
+              <button type="button" id="drive-cam-btn" class="hud-btn drive-action-btn" aria-pressed="false">1st Person [C]</button>
+              <button type="button" id="drive-beams-btn" class="hud-btn drive-action-btn" aria-pressed="false">Beams [L]</button>
+              <button type="button" id="drive-horn-btn" class="hud-btn drive-action-btn">Horn [H]</button>
+              <button type="button" id="drive-exit-btn" class="hud-btn drive-action-btn">Exit [E]</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Touch / Mobile Walk Controls -->
+        <div id="touch-controls" class="touch-controls" aria-label="Touch movement controls" hidden>
+          <div class="dpad-grid">
+            <button type="button" class="dpad-btn dpad-up" data-move="forward" aria-label="Move forward">W</button>
+            <button type="button" class="dpad-btn dpad-left" data-move="left" aria-label="Move left">A</button>
+            <button type="button" class="dpad-btn dpad-down" data-move="backward" aria-label="Move backward">S</button>
+            <button type="button" class="dpad-btn dpad-right" data-move="right" aria-label="Move right">D</button>
+          </div>
+          <button type="button" class="dpad-btn dpad-jump" id="touch-jump" aria-label="Jump">Jump</button>
+        </div>
+
+        <!-- Loading state (R-27) -->
+        <div id="loading-overlay" class="state-overlay" role="status" aria-live="polite">
+          <p class="state-title">Building Midtown Metropolis</p>
+          <p class="state-desc" id="loading-desc">Loading 2000x2000 Manhattan-grid city, 4 sports cars, and 12 voiced citizens.</p>
+        </div>
+
+        <!-- Error state (R-27) -->
+        <div id="error-overlay" class="state-overlay is-error" role="alert" hidden>
+          <p class="state-title">Unable to start 3D city scene</p>
+          <p class="state-desc" id="error-message">
+            WebGL context or character skin textures failed to load in this browser.
+          </p>
+          <button type="button" class="hud-btn retry-btn" id="retry-btn">Try again</button>
+        </div>
+      </main>
+
+      <footer class="bottom-bar">
+        <div class="bottom-left">
+          <div class="progress-readout">
+            <span class="mouse-glyph" aria-hidden="true"></span>
+            <span id="stage-hint" class="stage-hint">Drag to orbit 360 deg, click Cobalt or Violet to explore & drive, or click a parked supercar to rev it</span>
+          </div>
+        </div>
+
+        <div class="bottom-right">
+          <p id="editorial-note" class="editorial-note">
+            Manhattan-inspired 2000x2000 metropolis with driveable Aventador V12, Audi R8 V10, and KUHL GR Supras plus authentic engine acoustics.
+          </p>
+        </div>
+      </footer>
+    </div>
+
+  </body>
+</html>
