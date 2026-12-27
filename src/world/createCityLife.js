@@ -738,11 +738,19 @@ export function createCityLife(scene, carTemplates = {}) {
           }
         });
       } else {
-        inst.bodyPivot.rotation.x = THREE.MathUtils.lerp(inst.bodyPivot.rotation.x, 0, Math.min(1, dt * 8));
-        inst.bodyPivot.rotation.z = THREE.MathUtils.lerp(inst.bodyPivot.rotation.z, 0, Math.min(1, dt * 8));
+        inst.bodyPivot.rotation.x = THREE.MathUtils.lerp(inst.bodyPivot.rotation.x, p.pitch || 0, Math.min(1, dt * 8));
+        inst.bodyPivot.rotation.z = THREE.MathUtils.lerp(inst.bodyPivot.rotation.z, p.roll || 0, Math.min(1, dt * 8));
         inst.bodyPivot.position.y = motionEnabled ? Math.sin(time * 24 + idx * 1.7) * 0.0024 : 0;
-        inst.flames.forEach((fg) => {
-          fg.visible = false;
+        if (inst.shiftFlameTimer > 0) {
+          inst.shiftFlameTimer = Math.max(0, inst.shiftFlameTimer - dt);
+        }
+        const flameOn = inst.shiftFlameTimer > 0;
+        inst.flames.forEach((fg, fi) => {
+          fg.visible = flameOn;
+          if (flameOn) {
+            const flicker = 0.78 + Math.abs(Math.sin(time * 105 + fi * 2.1)) * 0.65;
+            fg.scale.set(0.95 + flicker * 0.2, 0.95 + flicker * 0.2, 0.85 + flicker * 0.55);
+          }
         });
       }
     });

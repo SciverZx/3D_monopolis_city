@@ -18,8 +18,8 @@
         href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap"
       />
     </noscript>
-    <script type="module" crossorigin src="./assets/index-e2E1D1np.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BZfYc_j5.css">
+    <script type="module" crossorigin src="./assets/index-CrSdQ1BU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BwiDE1SS.css">
   </head>
   <body>
     <div id="app" class="studio-shell" data-mood="dusk" data-mode="showcase">
@@ -66,7 +66,10 @@
             </button>
           </div>
 
-          <div class="control-group" role="group" aria-label="Motion and audio">
+          <div class="control-group" role="group" aria-label="Motion, audio, and cinematic">
+            <button type="button" class="hud-btn hud-btn-cine" id="cinematic-btn" aria-pressed="false">
+              Cinematic
+            </button>
             <button type="button" class="hud-btn" id="motion-btn" aria-pressed="false">
               Pause motion
             </button>
@@ -118,6 +121,7 @@
         <div class="drawer-section">
           <span class="drawer-label">World</span>
           <div class="drawer-row">
+            <button type="button" class="hud-btn hud-btn-cine" id="mobile-cinematic-btn" aria-pressed="false">Cinematic</button>
             <button type="button" class="hud-btn" id="mobile-motion-btn" aria-pressed="false">Pause motion</button>
             <button type="button" class="hud-btn" id="mobile-sound-btn" aria-pressed="false">Sound off</button>
           </div>
@@ -132,6 +136,42 @@
 
         <div class="scrim-vignette" aria-hidden="true"></div>
         <div id="speed-lines" class="speed-lines" aria-hidden="true"></div>
+
+        <!-- Beat-Synced 3D Cinematic Letterbox, Cascade Collage & Kinetic Titles -->
+        <section
+          id="cinematic-overlay"
+          class="cinematic-overlay"
+          aria-label="Beat-synced 3D city cinematic showcase"
+          hidden
+        >
+          <div class="cine-bar cine-bar-top" aria-hidden="true">
+            <span class="cine-badge">DUO METROPOLIS / BEAT-SYNCED EDIT</span>
+            <span id="cine-chapter" class="cine-chapter">01 / INTRO SILHOUETTE</span>
+          </div>
+
+          <div id="cine-collage" class="cine-collage" aria-hidden="true"></div>
+          <div id="cine-flash" class="cine-flash" aria-hidden="true"></div>
+
+          <div id="cine-title-wrap" class="cine-title-wrap" aria-live="polite">
+            <p id="cine-title-kicker" class="cine-title-kicker">CHAPTER 01</p>
+            <h2 id="cine-title-main" class="cine-title-main">MIDTOWN METROPOLIS</h2>
+            <p id="cine-title-sub" class="cine-title-sub">TIMES PLAZA / BLOCK 02</p>
+          </div>
+
+          <div class="cine-bar cine-bar-bottom">
+            <div class="cine-progress-wrap">
+              <div class="cine-progress-track" aria-hidden="true">
+                <div id="cine-progress-fill" class="cine-progress-fill"></div>
+              </div>
+              <span id="cine-timecode" class="cine-timecode">00:00.0 / 00:23.3</span>
+            </div>
+            <div class="cine-controls">
+              <button type="button" id="cine-replay-btn" class="hud-btn cine-btn">Replay [R]</button>
+              <button type="button" id="cine-clean-btn" class="hud-btn cine-btn" aria-pressed="false">Clean Frame [H]</button>
+              <button type="button" id="cine-exit-btn" class="hud-btn cine-btn cine-btn-exit">Exit [Esc]</button>
+            </div>
+          </div>
+        </section>
 
         <!-- Showcase Title -->
         <section class="hero-copy">

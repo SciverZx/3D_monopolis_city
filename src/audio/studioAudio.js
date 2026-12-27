@@ -55,6 +55,14 @@ export class CityAudio {
     this.driveWindGain = null;
     this.driveWindFilter = null;
     this.driveDipUntil = 0;
+
+    // Beat-synced Cinematic Mode Web Audio track state
+    this.cinematicBuffer = null;
+    this.cinematicLoading = null;
+    this.cinematicSource = null;
+    this.cinematicGain = null;
+    this.cinematicStartCtxTime = 0;
+    this.cinematicPlaying = false;
   }
 
   init() {
@@ -158,6 +166,11 @@ export class CityAudio {
     this.boomboxGain = this.ctx.createGain();
     this.boomboxGain.gain.value = 0.0001;
     this.boomboxGain.connect(this.masterGain);
+
+    // 4b. Dedicated Cinematic Soundtrack Bus (bypasses ambient masterGain so music stays crystal clear!)
+    this.cinematicGain = this.ctx.createGain();
+    this.cinematicGain.gain.value = 0.88;
+    this.cinematicGain.connect(this.ctx.destination);
 
     // 5. Kick off non-blocking fetch & decode of all 8 authentic sports car WAVs
     this.preloadSportsCarAudio();
@@ -1059,6 +1072,88 @@ export class CityAudio {
       this.lastHornTime = now;
       this.playSoftHorn();
     }
+  }
+
+  async preloadCinematicTrack() {
+    this.init();
+    if (!this.ctx) return null;
+    if (this.cinematicBuffer) return this.cinematicBuffer;
+    if (!this.cinematicLoading) {
+      this.cinematicLoading = (async () => {
+        const resp = await fetch('./audio/cinematic-track.mp3');
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} for cinematic-track.mp3`);
+        const arr = await resp.arrayBuffer();
+        const decoded = await this.ctx.decodeAudioData(arr);
+        this.cinematicBuffer = decoded;
+        return decoded;
+      })().catch((err) => {
+        console.warn('Cinematic track preload failed:', err);
+        this.cinematicLoading = null;
+        return null;
+      });
+    }
+    return this.cinematicLoading;
+  }
+
+  async startCinematicTrack(onEnded = null) {
+    this.stopCinematicTrack();
+    this.stopVoiceLine();
+    this.stopCarRev();
+    this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') {
+      try {
+        await this.ctx.resume();
+      } catch (_) {}
+    }
+
+    const buf = await this.preloadCinematicTrack();
+    if (!buf || !this.ctx) return false;
+
+    // Duck city ambient bus while cinematic soundtrack plays
+    const now = this.ctx.currentTime;
+    if (this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(0.0001, now, 0.08);
+    }
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.cinematicGain);
+    this.cinematicSource = src;
+    this.cinematicPlaying = true;
+    this.cinematicStartCtxTime = now + 0.03;
+
+    src.onended = () => {
+      if (this.cinematicSource === src) {
+        this.cinematicSource = null;
+        this.cinematicPlaying = false;
+        if (onEnded) onEnded();
+      }
+    };
+    src.start(this.cinematicStartCtxTime);
+    return true;
+  }
+
+  stopCinematicTrack() {
+    if (this.cinematicSource) {
+      const old = this.cinematicSource;
+      this.cinematicSource = null;
+      old.onended = null;
+      try {
+        old.stop();
+        old.disconnect();
+      } catch (_) {}
+    }
+    this.cinematicPlaying = false;
+    if (this.ctx && this.masterGain) {
+      const targetGain = this.enabled ? 0.56 : 0.0001;
+      this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.14);
+    }
+  }
+
+  getCinematicTime() {
+    if (!this.cinematicPlaying || !this.ctx) return null;
+    return Math.max(0, this.ctx.currentTime - this.cinematicStartCtxTime);
   }
 
   playSoftHorn() {

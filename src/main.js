@@ -23,6 +23,7 @@ import {
   setFirstPersonCarInterior,
 } from './world/createSportsCars.js';
 import { CityAudio } from './audio/studioAudio.js';
+import { createCinematicDirector } from './cinematic/createCinematicDirector.js';
 
 const appEl = document.getElementById('app');
 const canvas = document.getElementById('stage-canvas');
@@ -68,7 +69,21 @@ const driveBeamsBtn = document.getElementById('drive-beams-btn');
 const driveHornBtn = document.getElementById('drive-horn-btn');
 const driveExitBtn = document.getElementById('drive-exit-btn');
 const speedLinesEl = document.getElementById('speed-lines');
+const cinematicOverlay = document.getElementById('cinematic-overlay');
+const cineCollage = document.getElementById('cine-collage');
+const cineFlash = document.getElementById('cine-flash');
+const cineTitleWrap = document.getElementById('cine-title-wrap');
+const cineTitleKicker = document.getElementById('cine-title-kicker');
+const cineTitleMain = document.getElementById('cine-title-main');
+const cineTitleSub = document.getElementById('cine-title-sub');
+const cineProgressFill = document.getElementById('cine-progress-fill');
+const cineTimecode = document.getElementById('cine-timecode');
+const cineChapter = document.getElementById('cine-chapter');
+const cineReplayBtn = document.getElementById('cine-replay-btn');
+const cineCleanBtn = document.getElementById('cine-clean-btn');
+const cineExitBtn = document.getElementById('cine-exit-btn');
 
+const cinematicButtons = [document.getElementById('cinematic-btn'), document.getElementById('mobile-cinematic-btn')];
 const motionButtons = [document.getElementById('motion-btn'), document.getElementById('mobile-motion-btn')];
 const soundButtons = [document.getElementById('sound-btn'), document.getElementById('mobile-sound-btn')];
 const selectButtons = Array.from(document.querySelectorAll('button[data-select]'));
@@ -176,6 +191,7 @@ let sceneRoot = null;
 let fpCockpit = null;
 let activeCarLightRig = null;
 let rendererRef = null;
+let cinematicDirector = null;
 
 function lerpAngle(current, target, alpha) {
   let diff = target - current;
@@ -784,7 +800,7 @@ function findActorById(id) {
 }
 
 function handleCanvasClick(clientX, clientY) {
-  if (!sceneCamera || !sceneRoot) return;
+  if (!sceneCamera || !sceneRoot || cinematicDirector?.isActive()) return;
   const rect = canvas.getBoundingClientRect();
   const ndc = new THREE.Vector2(
     ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -836,6 +852,31 @@ function handleCanvasClick(clientX, clientY) {
   }
 }
 
+function startCinematicMode() {
+  if (!cinematicDirector) return;
+  if (!mobileDrawer.hidden) setDrawerOpen(false);
+  closeDialogue();
+  if (state.sittingProp) standUpFromBench();
+  const prevChar = state.activeChar;
+  const prevMood = state.mood;
+  const prevPose = state.poseKey;
+  if (state.drivingCar) exitCar(true);
+  if (selectionRing) selectionRing.visible = false;
+
+  appEl.dataset.mode = 'cinematic';
+  cinematicButtons.forEach((btn) => {
+    if (!btn) return;
+    btn.classList.add('is-active');
+    btn.setAttribute('aria-pressed', 'true');
+  });
+
+  cinematicDirector.start({
+    activeChar: prevChar,
+    mood: prevMood,
+    poseKey: prevPose,
+  });
+}
+
 function bindUIEvents() {
   selectButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -859,6 +900,7 @@ function bindUIEvents() {
     });
   });
 
+  cinematicButtons.forEach((btn) => btn?.addEventListener('click', startCinematicMode));
   motionButtons.forEach((btn) => btn?.addEventListener('click', toggleMotion));
   soundButtons.forEach((btn) => btn?.addEventListener('click', toggleSound));
 
@@ -927,6 +969,10 @@ function bindUIEvents() {
     const code = e.code;
 
     if (code === 'Escape') {
+      if (cinematicDirector?.isActive()) {
+        cinematicDirector.stop();
+        return;
+      }
       if (state.activeDialogue) {
         closeDialogue();
         return;
@@ -934,6 +980,17 @@ function bindUIEvents() {
       if (!mobileDrawer.hidden) {
         setDrawerOpen(false);
         menuToggle.focus();
+      }
+      return;
+    }
+
+    if (cinematicDirector?.isActive()) {
+      if (code === 'KeyR') {
+        e.preventDefault();
+        cinematicDirector.replay();
+      } else if (code === 'KeyH') {
+        e.preventDefault();
+        cinematicDirector.toggleCleanFrame();
       }
       return;
     }
@@ -1042,6 +1099,7 @@ function bindUIEvents() {
   });
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (cinematicDirector?.isActive()) return;
     state.isOrbiting = true;
     state.pointerDownX = e.clientX;
     state.pointerDownY = e.clientY;
@@ -1195,12 +1253,14 @@ function animateControlledCharacter(rig, dt, elapsed, speedRatio, sprinting) {
 }
 
 async function bootCityShowcase() {
+  const isOfflineTikTok = new URLSearchParams(window.location.search).get('tiktok') === '1';
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
       powerPreference: 'high-performance',
+      preserveDrawingBuffer: isOfflineTikTok,
     });
   } catch (err) {
     errorMessage.textContent = 'WebGL is unavailable or blocked in this browser.';
@@ -1209,7 +1269,7 @@ async function bootCityShowcase() {
     return;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(isOfflineTikTok ? 1 : Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1292,6 +1352,44 @@ async function bootCityShowcase() {
 
   lifeRef = createCityLife(scene, carTemplates);
   lifeRef.setMood(state.mood);
+
+  cinematicDirector = createCinematicDirector({
+    overlayEl: cinematicOverlay,
+    collageEl: cineCollage,
+    flashEl: cineFlash,
+    titleWrapEl: cineTitleWrap,
+    titleKickerEl: cineTitleKicker,
+    titleMainEl: cineTitleMain,
+    titleSubEl: cineTitleSub,
+    progressFillEl: cineProgressFill,
+    timecodeEl: cineTimecode,
+    chapterEl: cineChapter,
+    replayBtn: cineReplayBtn,
+    cleanBtn: cineCleanBtn,
+    exitBtn: cineExitBtn,
+    speedLinesEl,
+    camera,
+    bloomPass,
+    cityRef,
+    lifeRef,
+    cobaltRig,
+    violetRig,
+    fpCockpit,
+    activeCarLightRig,
+    audio,
+    prefersReducedMotion,
+    onSetMood: (m) => setMood(m),
+    onExitComplete: (snap) => {
+      cinematicButtons.forEach((btn) => {
+        if (!btn) return;
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      setMood(snap?.mood || 'dusk');
+      setPose(snap?.poseKey || 'standoff');
+      selectCharacterMode(snap?.activeChar || 'duo');
+    },
+  });
 
   loadingOverlay.classList.add('is-hidden');
   setTimeout(() => {
@@ -1566,6 +1664,13 @@ async function bootCityShowcase() {
 
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
+
+    if (cinematicDirector && cinematicDirector.isActive()) {
+      cinematicDirector.update(dt, elapsed);
+      composer.render();
+      return;
+    }
+
     const isExplore = state.activeChar === 'cobalt' || state.activeChar === 'violet';
 
     // 1. Typewriter dialogue reveal paced smoothly alongside spoken neural human voice line
@@ -1848,6 +1953,25 @@ async function bootCityShowcase() {
     }
 
     composer.render();
+  }
+
+  window.__TIKTOK_RENDER__ = {
+    ready: true,
+    start() {
+      appEl.dataset.mode = 'cinematic';
+      cinematicDirector.enterOfflineRenderMode();
+    },
+    step(t, dt = 1 / 30) {
+      cinematicDirector.stepOfflineFrame(t, dt);
+      composer.render();
+      return cinematicDirector.getExportOverlayState();
+    },
+  };
+
+  if (isOfflineTikTok) {
+    window.__TIKTOK_RENDER__.start();
+    window.__TIKTOK_RENDER__.step(0, 1 / 30);
+    return;
   }
 
   animate();
